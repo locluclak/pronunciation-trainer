@@ -7,8 +7,8 @@ from AIModels import NeuralASR
 def getASRModel(language: str,use_whisper:bool=True) -> IASRModel:
 
     if use_whisper:
-        from whisper_wrapper import WhisperASRModel
-        return WhisperASRModel()
+        from speech.faster_whisper_wrapper import FasterWhisperASRModel
+        return FasterWhisperASRModel()
     
     if language == 'de':
 
