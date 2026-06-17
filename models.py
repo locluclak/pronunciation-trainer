@@ -37,28 +37,6 @@ def getASRModel(language: str,use_whisper:bool=True) -> IASRModel:
         raise ValueError('Language not implemented')
 
 
-def getTTSModel(language: str) -> nn.Module:
-
-    if language == 'de':
-
-        speaker = 'thorsten_v2'  # 16 kHz
-        model, _ = torch.hub.load(repo_or_dir='snakers4/silero-models',
-                                  model='silero_tts',
-                                  language=language,
-                                  speaker=speaker)
-
-    elif language == 'en':
-        speaker = 'lj_16khz'  # 16 kHz
-        model = torch.hub.load(repo_or_dir='snakers4/silero-models',
-                               model='silero_tts',
-                               language=language,
-                               speaker=speaker)
-    else:
-        raise ValueError('Language not implemented')
-
-    return model
-
-
 def getTranslationModel(language: str) -> nn.Module:
     from transformers import AutoTokenizer
     from transformers import AutoModelForSeq2SeqLM

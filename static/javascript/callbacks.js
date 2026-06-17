@@ -55,7 +55,6 @@ async function cacheSounds() {
 document.addEventListener('DOMContentLoaded', () => {
     lucide.createIcons();
     initRecording();
-    initTTS();
     loadWordLists();
     renderHistory();
     cacheSounds();
@@ -80,7 +79,6 @@ function changeLanguage(lang) {
     APP.language = lang;
     document.getElementById('languageLabel').textContent = lang === 'de' ? 'German' : 'English';
     document.getElementById('langDropdown').classList.add('hidden');
-    initTTS();
     if (APP.activeTab === 'sentence') getNextSample();
 }
 // Close dropdown on outside click
@@ -604,42 +602,28 @@ function hideWordTooltip() {
 // PLAYBACK
 // ============================================================
 
-function initTTS() {
-    const voices = APP.synth.getVoices();
-    APP.voice = null;
-    const langMap = { de: { id: 'de', name: 'Anna' }, en: { id: 'en', name: 'Daniel' } };
-    const cfg = langMap[APP.language] || langMap.en;
-
-    // Try specific voice first
-    for (const v of voices) {
-        if (v.lang.slice(0, 2) === cfg.id && v.name === cfg.name) {
-            APP.voice = v;
-            break;
+async function speak(text) {
+    if (!text) return;
+    disableActions();
+    try {
+        const res = await fetch(API_BASE + '/getAudioFromText', {
+            method: 'POST',
+            body: JSON.stringify({ value: text, language: APP.language }),
+            headers: { 'X-Api-Key': API_KEY },
+        });
+        const data = await res.json();
+        if (data.wavBase64) {
+            const audio = new Audio('data:audio/wav;base64,' + data.wavBase64);
+            audio.onended = () => enableActions();
+            audio.onerror = () => enableActions();
+            await audio.play().catch(e => { console.warn('Play blocked:', e); enableActions(); });
+        } else {
+            enableActions();
         }
+    } catch (e) {
+        console.error('TTS error:', e);
+        enableActions();
     }
-    // Fallback to any voice for language
-    if (!APP.voice) {
-        for (const v of voices) {
-            if (v.lang.slice(0, 2) === cfg.id) {
-                APP.voice = v;
-                break;
-            }
-        }
-    }
-}
-if (APP.synth.onvoiceschanged !== undefined) {
-    APP.synth.onvoiceschanged = initTTS;
-}
-
-function speak(text) {
-    if (!APP.voice) { initTTS(); }
-    if (!APP.voice) return;
-    APP.synth.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.voice = APP.voice;
-    utter.rate = 0.7;
-    utter.onend = () => enableActions();
-    APP.synth.speak(utter);
 }
 
 function playAudio() {
@@ -1017,7 +1001,6 @@ function updateScoreBadgeColor(el, score) {
 document.addEventListener('DOMContentLoaded', () => {
     lucide.createIcons();
     initRecording();
-    initTTS();
     cacheSounds();
     loadWordLists();
     renderHistory();

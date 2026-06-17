@@ -48,18 +48,6 @@ class ITranslationModel(metaclass=abc.ABCMeta):
         raise NotImplementedError
 
 
-class ITextToSpeechModel(metaclass=abc.ABCMeta):
-    @classmethod
-    def __subclasshook__(cls, subclass):
-        return (hasattr(subclass, 'getAudioFromSentence') and
-                callable(subclass.getAudioFromSentence))
-
-    @abc.abstractmethod
-    def getAudioFromSentence(self, str) -> np.array:
-        """Get audio from sentence"""
-        raise NotImplementedError
-
-
 class ITextToPhonemModel(metaclass=abc.ABCMeta):
     @classmethod
     def __subclasshook__(cls, subclass):

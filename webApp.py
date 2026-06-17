@@ -88,7 +88,11 @@ def main():
 @app.route(rootPath+'/getAudioFromText', methods=['POST'])
 def getAudioFromText():
     event = {'body': json.dumps(request.get_json(force=True))}
-    return _get_lambdaTTS().lambda_handler(event, [])
+    result = _get_lambdaTTS().lambda_handler(event, [])
+    if isinstance(result, dict) and 'body' in result:
+        body = json.loads(result['body']) if isinstance(result['body'], str) else result['body']
+        return json.dumps(body)
+    return json.dumps(result)
 
 
 @app.route(rootPath+'/getSample', methods=['POST'])

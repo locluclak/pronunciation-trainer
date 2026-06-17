@@ -35,20 +35,6 @@ class NeuralASR(ModelInterfaces.IASRModel):
                 nn_output[0, :, :].detach(), audio_length_in_samples, word_align=True)
 
 
-class NeuralTTS(ModelInterfaces.ITextToSpeechModel):
-    def __init__(self, model: torch.nn.Module, sampling_rate: int) -> None:
-        super().__init__()
-        self.model = model
-        self.sampling_rate = sampling_rate
-
-    def getAudioFromSentence(self, sentence: str) -> np.array:
-        with torch.inference_mode():
-            audio_transcript = self.model.apply_tts(texts=[sentence],
-                                                    sample_rate=self.sampling_rate)[0]
-
-        return audio_transcript
-
-
 class NeuralTranslator(ModelInterfaces.ITranslationModel):
     def __init__(self, model: torch.nn.Module, tokenizer) -> None:
         super().__init__()

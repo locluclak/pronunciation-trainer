@@ -19,3 +19,4 @@ sentencepiece
 faster-whisper
 whisperx
 praat-parselmouth
+piper-tts
