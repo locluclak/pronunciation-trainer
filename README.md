@@ -1,62 +1,166 @@
+<p align="center">
+  <img src="images/logo.png" alt="Logo" width="100">
+</p>
 
-# AI Pronunciation Trainer 
-This tool uses AI to evaluate your pronunciation so you can improve it and be understood more clearly. You can go straight test the tool at https://aipronunciationtr.com (please use the chrome browser for desktop and have some patience for it to "warm-up" :) ). 
+<h1 align="center">AI Pronunciation Trainer</h1>
 
-![](images/MainScreen.jpg)
+<p align="center">
+  AI-powered pronunciation practice with real-time feedback, IPA transcription, and detailed scoring.
+</p>
 
-## !! Update !! 
+<p align="center">
+  <a href="#features">Features</a> |
+  <a href="#demo">Demo</a> |
+  <a href="#setup">Setup</a> |
+  <a href="#usage">Usage</a> |
+  <a href="#acknowledgments">Acknowledgments</a>
+</p>
 
-I'm happy (and surprised!) that apparently a considerable amount of people are using this tool, and this made -even more- clear that many things could be improved. I tried to solve the most critical issues with small changes on the code base, so that now: 
-* Requirements are relaxed and should work with modern python versions (tested with 3.12)
-* Whisper is used as standard ASR model 
-* You can edit the text you want to speak by clicking on it and typing (please do before an evaluation)
-* Code does not dependent on OR-Tools anymore, which makes is somewhat lighter and faster 
-* Code is slightly changed so it is now easier to add more languages and change the database. 
-* Errors will be shown on the console for easier debugging. 
+---
 
-I hope this facilitates the use of the tool and you have more fun (and learning!) with it. I plan to add those changes to the server in the coming weeks when I find some more time.
+## Features
 
-## Installation 
-To run the program locally, you need to install the requirements and run the main python file:
+### Sentence Practice
+Practice full sentences with AI-powered pronunciation scoring. Record yourself, compare with native pronunciation, and get detailed feedback on each word.
+
+![Sentence Practice](images/score_sentence_withanalyze.png)
+
+- **IPA Transcription** — See the phonetic breakdown of every sentence
+- **Word Breakdown** — Color-coded chips show which words you pronounced correctly (green) and which need improvement (red)
+- **Prosody Analysis** — Speech rate, pauses, pitch, and rhythm scored individually
+- **Custom Text** — Type any sentence you want to practice
+
+### Word Practice
+Focus on individual words that are difficult for you. Type any word or pick from curated practice sets.
+
+![Word Practice](images/score_single_word.png)
+
+- **Instant IPA** — Look up the IPA transcription for any English word
+- **Targeted Feedback** — See exactly which sounds you need to work on
+- **Error Analysis** — Detailed explanation of pronunciation mistakes with tips
+
+### Curated Practice Sets
+Struggling with specific sounds? Choose from built-in word lists organized by common pronunciation challenges.
+
+![Practice Sets](images/practice_word_sets.png)
+
+- **TH Sounds** — Master θ and ð (think, this, that, three...)
+- **R vs L** — Distinguish English R from L
+- **V vs W** — Tell apart voiced labiodental V from bilabial W
+- **Short vs Long Vowels** — Distinguish tense and lax vowel pairs
+- **Consonant Clusters** — Practice complex consonant combinations
+- **Silent Letters** — Words with silent consonants
+
+### Progress Tracking
+Monitor your improvement over time with session history and score trends.
+
+![History & Score Trend](images/history_score_trend.png)
+
+- **Total Sessions** — Track how much you've practiced
+- **Average & Best Score** — See your overall performance
+- **Score Trend Chart** — Visualize your progress over time
+- **Streak** — Stay motivated with practice streaks
+
+### Multi-Language Support
+- English (with Piper TTS natural voice)
+- German (with Piper TTS natural voice)
+
+---
+
+## Setup
+
+### Option 1: Docker (Recommended)
+
+```bash
+docker compose up --build
 ```
+
+Then open http://localhost:3000 in your browser.
+
+### Option 2: Local Installation
+
+#### Prerequisites
+- Python 3.10+
+- ffmpeg ([download here](https://ffmpeg.org/download.html))
+
+#### Install
+
+```bash
+# Clone the repository
+git clone https://github.com/locluclak/ai-pronunciation-trainer.git
+cd ai-pronunciation-trainer
+
+# Install dependencies
 pip install -r requirements.txt
+
+# Run the app
 python webApp.py
 ```
-You'll also need ffmpeg, which you can download from here https://ffmpeg.org/download.html. On Windows, it may be needed to add the ffmpeg "bin" folder to your PATH environment variable. On Mac, you can also just run "brew install ffmpeg".
 
-You should be able to run it locally without any major issues as long as you’re using a recent python 3.X version.  
+The app will open automatically at http://127.0.0.1:3000.
 
-## Online version
-For the people who don’t feel comfortable running code or just want to have a quick way to use the tool, I hosted an online version of it at https://aipronunciationtr.com. It should work well in desktop-chrome, any other browser is not officially supported, although most of the functionality should work fine. 
- 
-Please be aware that the usage is limited by day (I’m still not rich ;)). If, for some reason, you would like to avoid the daily usage limit, just enter in contact and we see what we can do. 
+#### ffmpeg Setup (Windows)
 
-## Motivation
+Add ffmpeg's `bin` folder to your system PATH:
+1. Download ffmpeg from https://ffmpeg.org/download.html
+2. Extract and locate the `bin` folder
+3. Add to PATH: Settings → System → About → Advanced system settings → Environment Variables → Path → Edit → New → paste the bin folder path
 
-Often, when we want to improve our pronunciation, it is very difficult to self-assess how good we’re speaking. Asking a native, or language instructor, to constantly correct us is either impractical, due to monetary constrains, or annoying due to simply being too boring for this other person. Additionally, they may often say “it sounds good” after your 10th try to not discourage you, even though you may still have some mistakes in your pronunciation. 
+#### ffmpeg Setup (macOS)
 
-The AI pronunciation trainer is a way to provide objective feedback on how well your pronunciation is in an automatic and scalable fashion, so the only limit to your improvement is your own dedication. 
+```bash
+brew install ffmpeg
+```
 
-This project originated from a small program that I did to improve my own pronunciation.  When I finished it, I believed it could be a useful tool also for other people trying to be better understood, so I decided to make a simple, more user-friendly version of it. 
+---
 
-## Disclaimer 
-This is a simple project that I made in my free time with the goal to be useful to some people. It is not perfect, thus be aware that some small bugs may be present. In case you find something is not working, all feedback is welcome, and issues may be addressed depending on their severity.
+## Usage
 
-## FAQ
+### Sentence Practice
+1. Click **New Sentence** to get a random sentence, or type your own in **Custom Text**
+2. Click **Listen** to hear the native pronunciation
+3. Click the ** microphone** button to record yourself
+4. Click the **microphone** button again to stop recording
+5. View your score, word breakdown, and prosody analysis
 
-### How do I add a new language?
+### Word Practice
+1. Switch to the **Word** tab
+2. Type any word and click **IPA** to see its phonetic transcription
+3. Pick a word from the **Practice Sets** or type your own
+4. Record yourself and get detailed feedback on your pronunciation
 
-There's definitely a code architecture that would allow this to be easier, but I have limited time and I think the current solution is doable with relative ease. What you need to do is: 
-#### Backend 
-As long as your language is supported by Whisper, you need only a database and small changes in key files:
+### Progress History
+1. Switch to the **History** tab
+2. View your total sessions, average score, best score, and streak
+3. Track your improvement with the **Score Trend** chart
 
-1. Add your language identifier to the "lambdaGetSample.py" file
-2. Add a .csv file with your text database in the "./databases" folder, following the naming convention 
-3. Add a corresponding phonem model in the "RuleBasedModels.py", you likely need only to give the language code to Epitran and possibly correct some characters with a wrapper 
-4. Add your trainer to "lambdaSpeechToScore.py" with the correct language code
+---
 
-If you language is not supported by Whisper, you need to have an Speech-To-Text model and add it to the "getASRModel" function in "models.py", and it needs to implement the "IASRModel" interface. Besides this, you need to do the same as above.
-#### Frontend 
+## Tech Stack
 
-1. In the "callback.js" function, add a case for your language 
-2. In the "main.html", add your language in the "languageBox" with corresponding call to the javascript function. 
+| Component | Technology |
+|-----------|-----------|
+| Frontend | Vanilla HTML/CSS/JS |
+| Backend | Python Flask |
+| ASR | Faster-Whisper / WhisperX |
+| TTS | Piper TTS (ONNX) |
+| IPA | CMUdict + g2p-en / Epitran |
+| Prosody | Praat-parselmouth |
+
+---
+
+## Acknowledgments
+
+This project is built upon the excellent work of [Thiago Lobato](https://github.com/Thiagohgl) and his original [AI Pronunciation Trainer](https://github.com/Thiagohgl/ai-pronunciation-trainer). The original project provided the foundation for pronunciation scoring, phoneme analysis, and the core architecture that made this enhanced version possible.
+
+A big thank you to:
+- **Thiago Lobato** — for creating the original project and making it open source
+- **Piper TTS** — for the lightweight, natural-sounding text-to-speech engine
+- **WhisperX** — for accurate word-level alignment
+- **Faster-Whisper** — for efficient speech recognition
+
+---
+
+<p align="center">
+  Made with care by <a href="https://github.com/locluclak">locluclak</a>
+</p>

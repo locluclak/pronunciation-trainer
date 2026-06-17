@@ -1,0 +1,10 @@
+services:
+  pronunciation-trainer:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - DOCKER=1
+    volumes:
+      - ./voices:/app/voices
+    restart: unless-stopped

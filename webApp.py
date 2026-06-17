@@ -175,5 +175,9 @@ def GetAccuracyFromRecordedAudio():
 
 if __name__ == "__main__":
     print(os.getcwd())
-    webbrowser.open_new('http://127.0.0.1:3000/')
+    if os.environ.get('DOCKER') != '1':
+        try:
+            webbrowser.open_new('http://127.0.0.1:3000/')
+        except Exception:
+            pass
     app.run(host="0.0.0.0", port=3000)
