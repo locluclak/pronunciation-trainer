@@ -86,28 +86,24 @@ Each chunk contains a word and its timestamp boundaries (converted to sample pos
 
 ## Stage 3: IPA Phoneme Conversion
 
-**File:** `RuleBasedModels.py:32-40`
+**File:** `RuleBasedModels.py`
 
-For English, the system uses the `eng_to_ipa` library to convert text to IPA (International Phonetic Alphabet) phoneme strings.
+For English, the system uses `CMUDictPhonemeConverter` (CMUdict primary, g2p-en fallback) to convert text to ARPABET phoneme token lists.
 
 ```python
-class EngPhonemConverter:
-    def convertToPhonem(self, sentence: str) -> str:
-        phonem_representation = eng_to_ipa.convert(sentence)
-        phonem_representation = phonem_representation.replace('*', '')  # Remove stress markers
-        return phonem_representation
+class CMUDictPhonemeConverter:
+    def convertToPhonem(self, sentence: str) -> List[List[str]]:
+        # Returns ARPABET tokens: [['HH', 'AH0', 'L', 'OW1'], ...]
 ```
 
 **Examples:**
-| Word | IPA Output |
+| Word | Phoneme Output |
 |---|---|
-| "hello" | `hello` |
-| "world" | `wrld` |
-| "the" | `TH` |
+| "hello" | `['HH', 'AH0', 'L', 'OW1']` |
+| "world" | `['W', 'ER1', 'L', 'D']` |
+| "the" | `['DH', 'AH0']` |
 
-The `*` characters (stress markers from `eng_to_ipa`) are stripped so they don't affect edit-distance comparison.
-
-**Both** the expected sentence and the ASR transcription are converted to IPA. The scoring then operates on IPA strings, not raw text, so pronunciation differences are captured phonetically.
+For display, ARPABET tokens are converted to IPA Unicode via `phonemes/arpabet_to_ipa.py`. The scoring operates on ARPABET token lists, enabling phoneme-level comparison in Phase 3.
 
 ---
 
@@ -259,16 +255,12 @@ The final JSON response returned to the frontend:
 
 ## Key Limitations & Enhancement Opportunities
 
-1. **IPA conversion quality**: `eng_to_ipa` is rule-based and doesn't handle all English irregularities. Some words may get incorrect IPA. Consider using a grapheme-to-phoneme (G2P) model like `g2p_en` or a pronunciation dictionary (CMU Pronouncing Dictionary).
+1. **Stress markers not evaluated**: ARPABET stress markers (0/1/2) are preserved but not used in scoring. The system doesn't evaluate whether the user stressed the correct syllables.
 
-2. **Scoring operates on IPA strings, not phoneme sequences**: The edit distance treats IPA as a character string, not as a sequence of discrete phoneme tokens. Multi-character IPA symbols (e.g., `sh`, `th`, `ch`) could be split incorrectly. Tokenizing into proper phoneme units would improve accuracy.
+2. ~~**No rhythm/prosody evaluation**~~: **Resolved in Phase 7** — Prosody analysis now evaluates speech rate, pause patterns, pitch variation, and rhythm regularity using Praat.
 
-3. **No stress/tone evaluation**: Stress markers (`*`) are stripped. The system doesn't evaluate whether the user stressed the correct syllables.
+3. ~~**Whisper errors propagate**~~: **Resolved in Phase 4** — Confidence-aware scoring reduces penalty when ASR confidence is low. WhisperX alignment (Phase 6) provides more accurate word boundaries.
 
-4. **No rhythm/prosody evaluation**: The system only checks *what* was said, not *how* it was said (timing, intonation). Word timestamps are collected but not used for scoring.
+4. **Category thresholds are static**: The `[80, 60, 59]` thresholds are hardcoded and not per-word or per-difficulty. A common word mispronounced should be penalized differently than a rare word.
 
-5. **Whisper errors propagate**: If Whisper mishears a correctly pronounced word, the user is penalized. There's no confidence weighting or fallback mechanism.
-
-6. **Category thresholds are static**: The `[80, 60, 59]` thresholds are hardcoded and not per-word or per-difficulty. A common word mispronounced should be penalized differently than a rare word.
-
-7. **Letter-level feedback uses character alignment, not phoneme alignment**: The letter correctness check compares raw characters, which doesn't account for phonetic relationships (e.g., "c" and "k" produce the same sound in many contexts).
+5. **Letter-level feedback uses character alignment, not phoneme alignment**: The letter correctness check compares raw characters, which doesn't account for phonetic relationships (e.g., "c" and "k" produce the same sound in many contexts).

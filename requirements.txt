@@ -7,7 +7,8 @@ epitran
 audioread
 requests
 dtwalign
-eng_to_ipa
+g2p-en
+nltk
 pandas
 flask
 flask_cors
@@ -16,3 +17,5 @@ sqlalchemy
 transformers
 sentencepiece
 faster-whisper
+whisperx
+praat-parselmouth

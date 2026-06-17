@@ -33,14 +33,16 @@ The AI Pronunciation Trainer is a web application that helps users improve their
 
 #### 2. Speech-to-Score (STS)
 - **File**: `lambdaSpeechToScore.py`
-- **Technology**: Whisper ASR + custom pronunciation scoring
+- **Technology**: Whisper ASR + custom pronunciation scoring + prosody analysis
 - **Function**: Analyzes recorded audio against reference text
 - **Pipeline**:
   1. Audio preprocessing (resampling to 16kHz)
-  2. Speech recognition using Whisper
-  3. Word alignment and matching
-  4. IPA phoneme conversion
-  5. Pronunciation accuracy calculation
+  2. Speech recognition using Faster-Whisper
+  3. WhisperX forced alignment (with DTW fallback)
+  4. Word alignment and matching
+  5. IPA phoneme conversion
+  6. Weighted phoneme scoring + confidence adjustment
+  7. Prosody analysis (speech rate, pauses, pitch, rhythm)
 
 #### 3. Sample Management
 - **File**: `lambdaGetSample.py`
@@ -80,26 +82,79 @@ The AI Pronunciation Trainer is a web application that helps users improve their
 - **Function**: Phoneme conversion using rule-based approaches
 - **Implementations**:
   - `EpitranPhonemConverter`: German IPA conversion using Epitran
-  - `EngPhonemConverter`: English IPA conversion using eng_to_ipa
+  - `CMUDictPhonemeConverter`: English phoneme conversion using CMUdict + g2p-en
 
-#### 8. Pronunciation Trainer
+#### 8. Scoring Module
+- **Directory**: `scoring/`
+- **Files**:
+  - `phoneme_distance.py` — `phoneme_edit_distance()` (uniform cost Levenshtein) + `word_pronunciation_score()`
+  - `weighted_distance.py` — `weighted_phoneme_edit_distance()` (linguistically weighted Levenshtein) + `adjust_score_for_confidence()` + `load_phoneme_costs()`
+  - `phoneme_alignment.py` — `compute_alignment_path()` traces DP matrix to recover substitution/deletion/insertion operations
+  - `phoneme_costs.json` — ARPABET phoneme substitution costs (similar sounds = lower penalty)
+- **Weighting**: Similar phoneme pairs (TH→T, P→B) penalized less than unrelated pairs (TH→M)
+- **Confidence**: `adjust_score_for_confidence(score, confidence)` reduces penalty when ASR confidence is low
+- **Alignment path**: `compute_alignment_path()` returns ordered list of `PhonemeOp` (match/substitute/delete/insert) for error detection
+
+#### 9. Pronunciation Trainer
 - **File**: `pronunciationTrainer.py`
 - **Function**: Core scoring engine
 - **Pipeline**:
   1. Audio preprocessing and normalization
-  2. Speech-to-text transcription
-  3. Word-level alignment
-  4. IPA phoneme comparison
-  5. Edit distance calculation
-  6. Accuracy scoring and categorization
+  2. Speech-to-text transcription (Faster-Whisper with word-level confidence)
+  3. WhisperX forced alignment (DTW fallback on failure)
+  4. Word-level alignment with confidence mapping
+  5. Phoneme conversion (CMUdict/G2P for English, Epitran for German)
+  6. Weighted phoneme edit distance (English) or character-level IPA distance (German)
+  7. Confidence-adjusted accuracy scoring and categorization
+  8. Phoneme-level error detection (substitution/deletion/insertion)
+  9. Feedback generation with pronunciation tips
+  10. Prosody analysis (speech rate, pauses, pitch variation, rhythm)
+  11. Overall score aggregation (pronunciation, fluency, prosody, completeness)
 
-#### 9. Whisper Wrapper
-- **File**: `whisper_wrapper.py`
-- **Function**: Wraps Hugging Face Whisper pipeline
+#### 10. Whisper Wrapper
+- **File**: `speech/faster_whisper_wrapper.py`
+- **Function**: Wraps Faster-Whisper ASR with word-level confidence
 - **Features**:
-  - Word-level timestamps
-  - Configurable model size
+  - Word-level timestamps and confidence scores
+  - Configurable model size (default: large-v3-turbo)
   - Automatic resampling
+  - Lazy model loading
+
+#### 11. WhisperX Aligner
+- **Directory**: `alignment/`
+- **File**: `alignment/whisperx_aligner.py`
+- **Function**: WhisperX forced alignment for precise word/character timestamps
+- **Features**:
+  - Word-level start/end times
+  - Character-level alignment for each word
+  - Lazy model loading (alignment model per language)
+  - Graceful fallback to DTW on failure
+
+#### 12. Prosody Analyzer
+- **Directory**: `prosody/`
+- **File**: `prosody/prosody_analyzer.py`
+- **Function**: Evaluates speaking quality beyond pronunciation accuracy
+- **Metrics**:
+  - **Speech rate**: syllables/second (ideal: 2-5 for English)
+  - **Pause analysis**: count, ratio, and scoring (penalizes excessive pausing)
+  - **Pitch variation**: F0 mean, std, range from Praat (rewards natural variation)
+  - **Rhythm**: coefficient of variation of word durations (rewards stress-timing regularity)
+- **Output**: `ProsodyResult` with per-component scores and weighted overall `prosody_score`
+
+#### 13. Error Detector
+- **Directory**: `feedback/`
+- **File**: `feedback/error_detector.py`
+- **Function**: Identifies phoneme-level pronunciation errors
+- **Error types**: substitution (TH→T), deletion (missing phoneme), insertion (extra phoneme)
+- **Severity**: 0.0 (stress variant) to 1.0 (completely wrong), based on phoneme cost
+- **Output**: `WordErrors` per word with list of `DetectedError` and score
+
+#### 14. Feedback Generator
+- **Directory**: `feedback/`
+- **Files**:
+  - `feedback_generator.py` — maps errors to human-readable pronunciation advice
+  - `pronunciation_tips.json` — static tips for common error patterns (TH→T, R→L, V→B, etc.)
+- **Output**: Per-word feedback string (e.g., "Your TH sounded closer to T. Place your tongue gently between your teeth.")
 
 ### Data Flow
 
@@ -110,15 +165,25 @@ User Browser
     ↓
 [Audio Preprocessing] → Resample to 16kHz
     ↓
-[ASR Model] → Whisper transcription + word timestamps
+[ASR Model] → Faster-Whisper transcription + word timestamps + confidence
     ↓
-[Word Matching] → Align spoken words with reference text
+[WhisperX Alignment] → Forced alignment for precise word/character timestamps (DTW fallback)
     ↓
-[IPA Conversion] → Convert both texts to IPA phonemes
+[Word Matching] → Align spoken words with reference text, map confidence
     ↓
-[Accuracy Calculation] → Edit distance on IPA sequences
+[Phoneme Conversion] → CMUdict/G2P → ARPABET tokens (English) / IPA (German)
     ↓
-[Score Response] → JSON with accuracy, IPA, timestamps, categories
+[Weighted Phoneme Scoring] → Linguistically weighted edit distance (English) or character-level IPA distance (German)
+    ↓
+[Confidence Adjustment] → Reduce penalty for low-confidence ASR words
+    ↓
+[Error Detection] → Identify substitutions, deletions, insertions per word
+    ↓
+[Feedback Generation] → Map errors to pronunciation tips
+    ↓
+[Prosody Analysis] → Speech rate, pause, pitch, rhythm scoring via Praat
+    ↓
+[Score Response] → JSON with overall scores, per-word errors, feedback, prosody
     ↓
 [UI Update] → Color-coded text, playback controls, score display
 ```
@@ -134,14 +199,16 @@ User Browser
 - **Audio Format**: OGG (browser recording) → WAV (processing)
 - **Categories**: Based on word count (0-8: Easy, 8-20: Medium, 20+: Hard)
 - **Scoring Thresholds**: 
-  - Good: ≥70%
-  - Medium: 30-69%
-  - Poor: <30%
+  - Good: ≥80%
+  - Medium: 60-79%
+  - Poor: <60%
 
 ### Dependencies
 - **Core**: PyTorch, Transformers, Flask, Pandas
 - **Audio**: torchaudio, soundfile, audioread, ffmpeg
-- **NLP**: Epitran, eng_to_ipa, Helsinki-NLP translation models
+- **NLP**: Epitran, g2p-en, CMUdict, Helsinki-NLP translation models
+- **Alignment**: whisperx (WhisperX forced alignment with wav2vec2)
+- **Prosody**: praat-parselmouth (Praat F0, intensity, voice activity detection)
 - **Utilities**: NumPy, base64, tempfile
 
 ### Deployment
@@ -152,7 +219,7 @@ User Browser
 ### Language Support
 Currently supported languages:
 1. **German (de)**: Full support with Epitran IPA conversion
-2. **English (en)**: Full support with eng_to_ipa conversion
+2. **English (en)**: Full support with CMUdict/G2P phoneme conversion
 
 Adding new languages requires:
 1. Database CSV file

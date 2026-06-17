@@ -710,8 +710,8 @@ alignment/
 
 scoring/
 ├── phoneme_distance.py
+├── phoneme_alignment.py
 ├── weighted_distance.py
-├── confidence_weighting.py
 ├── phoneme_costs.json
 
 prosody/

@@ -10,6 +10,8 @@ class IASRModel(metaclass=abc.ABCMeta):
                 callable(subclass.getTranscript) and
                 hasattr(subclass, 'getWordLocations') and
                 callable(subclass.getWordLocations) and
+                hasattr(subclass, 'getWordConfidences') and
+                callable(subclass.getWordConfidences) and
                 hasattr(subclass, 'processAudio') and
                 callable(subclass.processAudio))
 
@@ -21,6 +23,11 @@ class IASRModel(metaclass=abc.ABCMeta):
     @abc.abstractmethod
     def getWordLocations(self) -> list:
         """Get the pair of words location from audio"""
+        raise NotImplementedError
+
+    @abc.abstractmethod
+    def getWordConfidences(self) -> list:
+        """Get per-word confidence scores (0.0-1.0)"""
         raise NotImplementedError
 
     @abc.abstractmethod

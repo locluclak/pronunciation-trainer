@@ -1,0 +1,30 @@
+{
+  "tips": {
+    "TH→T": "Place your tongue gently between your teeth and blow air. The T sound stops at the teeth, while TH continues through.",
+    "TH→D": "Touch your tongue tip between your teeth and vibrate your vocal cords while blowing air.",
+    "TH→S": "Place your tongue between your teeth, not behind them. Blow air gently without a hissing sound.",
+    "TH→F": "Place your tongue between your teeth, not your lip. Blow air through the gap.",
+    "TH→Z": "Touch your tongue between your teeth and vibrate gently. Do not let the tongue touch the roof of your mouth.",
+    "T→TH": "Instead of stopping at the teeth, let air flow through. Touch your tongue tip between your teeth.",
+    "D→DH": "Place your tongue between your teeth and vibrate. The sound should be softer than D.",
+    "S→TH": "Move your tongue forward to between your teeth. Let air flow through, not over the tongue.",
+    "Z→DH": "Place your tongue between your teeth and vibrate gently.",
+    "R→L": "Curl your tongue tip backward without touching the roof of your mouth. L touches the ridge, R does not.",
+    "L→R": "Pull your tongue tip back from the ridge. Curl it slightly without touching anything.",
+    "V→B": "Touch your lower lip to your upper teeth and vibrate. Do not close your lips completely.",
+    "B→V": "Place your lower lip against your upper teeth and blow air while vibrating.",
+    "W→V": "Round your lips tightly for W. For V, touch your lower lip to your upper teeth.",
+    "V→W": "Round your lips and blow without touching your teeth.",
+    "IY→IH": "For IY (ee), stretch your lips wide and high. For IH (ih), relax slightly.",
+    "IH→IY": "Stretch your lips wider and push your tongue higher for the long E sound.",
+    "EH→AE": "For EH, open your mouth moderately. For AE, drop your jaw lower and spread lips.",
+    "AE→EH": "Raise your jaw slightly and reduce the mouth opening.",
+    "EH→AH": "Open your mouth more and relax your tongue.",
+    "AH→EH": "Close your mouth slightly and raise your tongue.",
+    "OW→O": "For OW, start with lips rounded and glide. For O, keep lips static and round.",
+    "AO→OW": "Add a slight glide at the end. Start rounded and let the sound move.",
+    "default_sub": "Listen carefully to the native pronunciation and try to match the sound.",
+    "default_del": "This sound was missing from your pronunciation. Pay attention to this part of the word.",
+    "default_ins": "An extra sound was added. Try to speak more precisely in this part."
+  }
+}

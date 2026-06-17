@@ -5,6 +5,7 @@ import RuleBasedModels
 import epitran
 import random
 import pickle
+from phonemes.arpabet_to_ipa import sentence_phonemes_to_ipa
 
 
 class TextDataset():
@@ -24,7 +25,7 @@ class TextDataset():
 sample_folder = "./databases/"
 lambda_database = {}
 lambda_ipa_converter = {}
-available_languages = ['de', 'en']
+available_languages = ['en']
 
 for language in available_languages:
     df = pd.read_csv(sample_folder+'data_'+language+'.csv',delimiter=';')
@@ -65,6 +66,8 @@ def lambda_handler(event, context):
 
     current_ipa = lambda_ipa_converter[language].convertToPhonem(
         current_transcript[0])
+    if isinstance(current_ipa, list):
+        current_ipa = sentence_phonemes_to_ipa(current_ipa)
 
     result = {'real_transcript': current_transcript,
               'ipa_transcript': current_ipa,

@@ -2,7 +2,7 @@ import ModelInterfaces
 import torch
 import numpy as np
 import epitran
-import eng_to_ipa
+from phonemes.phoneme_converter import CMUDictPhonemeConverter
 
 
 def get_phonem_converter(language: str):
@@ -10,7 +10,7 @@ def get_phonem_converter(language: str):
         phonem_converter = EpitranPhonemConverter(
             epitran.Epitran('deu-Latn'))
     elif language == 'en':
-        phonem_converter = EngPhonemConverter()
+        phonem_converter = CMUDictPhonemeConverter()
     else:
         raise ValueError('Language not implemented')
 
@@ -26,15 +26,4 @@ class EpitranPhonemConverter(ModelInterfaces.ITextToPhonemModel):
 
     def convertToPhonem(self, sentence: str) -> str:
         phonem_representation = self.epitran_model.transliterate(sentence)
-        return phonem_representation
-
-
-class EngPhonemConverter(ModelInterfaces.ITextToPhonemModel):
-
-    def __init__(self,) -> None:
-        super().__init__()
-
-    def convertToPhonem(self, sentence: str) -> str:
-        phonem_representation = eng_to_ipa.convert(sentence)
-        phonem_representation = phonem_representation.replace('*','')
         return phonem_representation

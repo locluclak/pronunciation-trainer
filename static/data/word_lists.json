@@ -1,0 +1,70 @@
+{
+  "categories": [
+    {
+      "name": "TH Sounds",
+      "icon": "Zap",
+      "description": "Master the dental fricatives θ and ð",
+      "words": [
+        "think", "this", "that", "the", "three", "through",
+        "throw", "thick", "thin", "them", "there", "other",
+        "mother", "father", "brother", "together", "nothing",
+        "something", "everything", "weather", "breathe", "teeth"
+      ]
+    },
+    {
+      "name": "R vs L",
+      "icon": "RefreshCw",
+      "description": "Distinguish the English R from L",
+      "words": [
+        "right", "light", "road", "load", "red", "led",
+        "run", "lung", "rice", "lice", "rock", "lock",
+        "correct", "collect", "arrive", "alive", "pride",
+        "plead", "brick", "blick", "free", "flee"
+      ]
+    },
+    {
+      "name": "V vs W",
+      "icon": "ArrowRightLeft",
+      "description": "Distinguish voiced labiodental V from bilabial W",
+      "words": [
+        "very", "wary", "vine", "wine", "vest", "west",
+        "view", "wew", "vet", "wet", "vet", "wit",
+        "vest", "west", "veil", "wail", "van", "wan",
+        "vast", "waste", "five", "fire", "have", "how"
+      ]
+    },
+    {
+      "name": "Short vs Long Vowels",
+      "icon": "Timer",
+      "description": "Distinguish tense and lax vowel pairs",
+      "words": [
+        "beat", "bit", "seat", "sit", "pool", "pull",
+        "fool", "full", "sheep", "ship", "leave", "live",
+        "feel", "fill", "peel", "pill", "meal", "mill",
+        "steal", "still", "heel", "hill", "deal", "dill"
+      ]
+    },
+    {
+      "name": "Consonant Clusters",
+      "icon": "Layers",
+      "description": "Practice complex consonant combinations",
+      "words": [
+        "strength", "three", "splash", "world", "girls",
+        "twelfth", "scripts", "scratched", "twists", "texts",
+        "asked", "masks", "tasks", "grasps", "prompts",
+        "glimpse", "sprints", "sculpt", "quench", "bridge"
+      ]
+    },
+    {
+      "name": "Silent Letters",
+      "icon": "EyeOff",
+      "description": "Words with silent consonants",
+      "words": [
+        "knight", "knee", "knife", "know", "knot",
+        "psychology", "pterodactyl", "write", "wrist", "wrong",
+        "lamb", "climb", "comb", "thumb", "wreck",
+        "answer", "doubt", "debt", "island", "psychic"
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@ from typing import Union
 
 class FasterWhisperASRModel(IASRModel):
 
-    def __init__(self, model_size: str = "large-v3-turbo", device: str = "cuda", compute_type: str = "float16"):
+    def __init__(self, model_size: str = "base", device: str = "cpu", compute_type: str = "int8"):
         self._model_size = model_size
         self._device = device
         self._compute_type = compute_type
@@ -40,6 +40,7 @@ class FasterWhisperASRModel(IASRModel):
                     "word": w.word.strip(),
                     "start_ts": int(w.start * self.sample_rate),
                     "end_ts": int(w.end * self.sample_rate),
+                    "confidence": w.probability,
                     "tag": "processed"
                 })
 
@@ -51,3 +52,6 @@ class FasterWhisperASRModel(IASRModel):
 
     def getWordLocations(self) -> list:
         return self._word_locations
+
+    def getWordConfidences(self) -> list:
+        return [w.get("confidence", 1.0) for w in self._word_locations]
